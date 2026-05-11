@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — מרכז המידע</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-3: #e2e8f0;
+    --text: #0f172a;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --border: #e2e8f0;
+    --border-2: #cbd5e1;
+    --accent: #3b82f6;
+    --accent-2: #2563eb;
+    --accent-light: #dbeafe;
+    --purple: #8b5cf6;
+    --purple-light: #ede9fe;
+    --green: #10b981;
+    --green-light: #d1fae5;
+    --orange: #f59e0b;
+    --orange-light: #fef3c7;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --pink: #ec4899;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,.04);
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    --shadow-md: 0 4px 6px -1px rgba(15,23,42,.06), 0 2px 4px -2px rgba(15,23,42,.04);
+    --shadow-lg: 0 10px 15px -3px rgba(15,23,42,.07), 0 4px 6px -4px rgba(15,23,42,.05);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Topbar ── */
+  .topbar {
+    background: rgba(255,255,255,.85);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: .85rem 1.5rem;
+    display: flex; align-items: center; gap: 1.2rem;
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .brand { display: flex; align-items: center; gap: .65rem; flex-shrink: 0; }
+  .brand-logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 800; font-size: 1.1rem;
+    box-shadow: var(--shadow-md);
+  }
+  .brand-text { line-height: 1.15; }
+  .brand-name { font-size: 1rem; font-weight: 700; color: var(--text); }
+  .brand-sub { font-size: .72rem; color: var(--text-3); margin-top: 1px; }
+
+  .search-wrap { flex: 1; max-width: 560px; position: relative; }
+  .search-input {
+    width: 100%;
+    padding: .65rem 2.5rem .65rem 2.4rem;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: .9rem;
+    color: var(--text);
+    transition: all .15s;
+  }
+  .search-input::placeholder { color: var(--text-3); }
+  .search-input:focus {
+    outline: none;
+    background: white;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-light);
+  }
+  .search-icon {
+    position: absolute; right: .85rem; top: 50%; transform: translateY(-50%);
+    color: var(--text-3); pointer-events: none; font-size: .95rem;
+  }
+  .search-hint {
+    position: absolute; left: .65rem; top: 50%; transform: translateY(-50%);
+    font-size: .68rem; color: var(--text-3);
+    background: white; border: 1px solid var(--border-2);
+    padding: .12rem .4rem; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    pointer-events: none;
+  }
+  .search-input:focus ~ .search-hint { display: none; }
+
+  .topbar-meta {
+    font-size: .75rem; color: var(--text-3);
+    display: flex; align-items: center; gap: .4rem;
+    flex-shrink: 0;
+  }
+  .topbar-meta .dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; }
+
+  /* ── Tabs nav ── */
+  .tabs-nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    gap: .15rem;
+    overflow-x: auto;
+    position: sticky; top: 65px; z-index: 50;
+    scrollbar-width: thin;
+  }
+  .tabs-nav::-webkit-scrollbar { height: 4px; }
+  .tab {
+    padding: .85rem 1rem;
+    font-size: .87rem;
+    font-weight: 600;
+    color: var(--text-2);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+    display: flex; align-items: center; gap: .45rem;
+    white-space: nowrap;
+    font-family: inherit;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-count {
+    background: var(--surface-2);
+    color: var(--text-3);
+    font-size: .68rem;
+    font-weight: 700;
+    padding: .12rem .42rem;
+    border-radius: 999px;
+    min-width: 22px;
+    text-align: center;
+  }
+  .tab.active .tab-count { background: var(--accent-light); color: var(--accent-2); }
+
+  /* ── Container ── */
+  .container { max-width: 1320px; margin: 0 auto; padding: 1.8rem 1.5rem 3rem; }
+
+  /* ── Tab content ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn .18s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ── Section header ── */
+  .section-head { margin-bottom: 1.5rem; }
+  .section-title {
+    font-size: 1.55rem; font-weight: 800; color: var(--text);
+    margin-bottom: .3rem; letter-spacing: -.02em;
+  }
+  .section-desc {
+    font-size: .92rem; color: var(--text-2);
+    max-width: 720px;
+  }
+  .section-desc code { font-size: .85em; }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.6rem 1.8rem;
+    margin-bottom: 1.8rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .hero-text { flex: 1; min-width: 280px; }
+  .hero-title { font-size: 1.4rem; font-weight: 800; margin-bottom: .3rem; letter-spacing: -.02em; }
+  .hero-sub { font-size: .88rem; color: var(--text-2); line-height: 1.55; }
+  .hero-stats {
+    display: flex; gap: .6rem; flex-wrap: wrap;
+  }
+  .stat {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .65rem .9rem;
+    min-width: 78px;
+    text-align: center;
+  }
+  .stat-num { font-size: 1.3rem; font-weight: 800; color: var(--accent); display: block; line-height: 1.1; }
+  .stat-label { font-size: .65rem; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; margin-top: .15rem; font-weight: 600; }
+
+  /* ── Grid ── */
+  .grid { display: grid; gap: 1rem; }
+  .grid-cols-1 { grid-template-columns: 1fr; }
+  .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-auto { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  @media (max-width: 1000px) { .grid-cols-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px) { .grid-cols-2, .grid-cols-3 { grid-template-columns: 1fr; } }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.3rem;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .card:hover { border-color: var(--border-2); box-shadow: var(--shadow); }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem; gap: .8rem;
+  }
+  .card-title-h {
+    font-size: 1rem; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: .55rem;
+  }
+  .card-icon {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .95rem;
+    flex-shrink: 0;
+  }
+  .icon-blue   { background: var(--accent-light); color: var(--accent-2); }
+  .icon-purple { background: var(--purple-light); color: var(--purple); }
+  .icon-green  { background: var(--green-light); color: #059669; }
+  .icon-orange { background: var(--orange-light); color: #d97706; }
+  .icon-red    { background: var(--red-light); color: #dc2626; }
+  .card-sub { font-size: .82rem; color: var(--text-2); margin-bottom: .9rem; line-height: 1.5; }
+
+  /* ── KBD chips ── */
+  .kbd {
+    display: inline-block;
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    font-size: .76rem;
+    font-weight: 600;
+    color: var(--text);
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    border: 1px solid var(--border-2);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: .18rem .5rem;
+    box-shadow: 0 1px 0 rgba(15,23,42,.04);
+    white-space: nowrap;
+    line-height: 1.2;
+    vertical-align: 1px;
+  }
+  .kbd-combo { display: inline-flex; align-items: center; gap: .25rem; flex-wrap: wrap; }
+  .kbd-combo .plus { color: var(--text-3); font-size: .72rem; font-weight: 700; }
+
+  /* ── Shortcut row ── */
+  .shortcut-row {
+    display: grid;
+    grid-template-columns: minmax(170px, 220px) 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    padding: .85rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .shortcut-row:last-child { border-bottom: none; }
+  .shortcut-row:first-child { padding-top: .3rem; }
+  .shortcut-keys { padding-top: .15rem; }
+  .shortcut-info .what {
+    font-size: .9rem; font-weight: 600; color: var(--text);
+    margin-bottom: .15rem;
+  }
+  .shortcut-info .when {
+    font-size: .8rem; color: var(--text-2); line-height: 1.55;
+  }
+  @media (max-width: 700px) {
+    .shortcut-row { grid-template-columns: 1fr; gap: .35rem; padding: .7rem 0; }
+  }
+
+  /* ── Item row (commands/skills) ── */
+  .item-row {
+    padding: .85rem 0;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: minmax(170px, 200px) 1fr auto;
+    gap: 1rem;
+    align-items: start;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-row:first-child { padding-top: .3rem; }
+  .item-cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem; font-weight: 700;
+    color: var(--accent-2);
+    word-break: break-all;
+  }
+  .item-cmd.purple { color: var(--purple); }
+  .item-info .what { font-size: .87rem; color: var(--text); margin-bottom: .15rem; font-weight: 500; }
+  .item-info .when { font-size: .77rem; color: var(--text-2); line-height: 1.5; }
+  @media (max-width: 700px) {
+    .item-row { grid-template-columns: 1fr; gap: .3rem; padding: .7rem 0; }
+  }
+
+  /* ── Group title ── */
+  .group {
+    margin-top: 1.4rem;
+  }
+  .group:first-child { margin-top: 0; }
+  .group-title {
+    font-size: .72rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .09em;
+    color: var(--text-3);
+    margin-bottom: .35rem;
+    padding-bottom: .35rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: .4rem;
+  }
+
+  /* ── Badge ── */
+  .badge {
+    font-size: .65rem; font-weight: 700;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    text-transform: uppercase; letter-spacing: .04em;
+    white-space: nowrap;
+    display: inline-block;
+    line-height: 1.4;
+  }
+  .badge-essential   { background: var(--red-light); color: #dc2626; }
+  .badge-recommended { background: var(--orange-light); color: #d97706; }
+  .badge-useful      { background: var(--accent-light); color: var(--accent-2); }
+  .badge-global      { background: var(--green-light); color: #059669; }
+  .badge-crm         { background: var(--accent-light); color: var(--accent-2); }
+  .badge-skill       { background: var(--purple-light); color: var(--purple); }
+  .badge-vercel      { background: #f1f5f9; color: #1e293b; }
+  .badge-new {
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    color: white; letter-spacing: .05em;
+  }
+
+  /* ── Project card ── */
+  .project-card { padding: 1.4rem; position: relative; overflow: hidden; }
+  .project-card::before {
+    content: ''; position: absolute; top: 0; right: 0; left: 0; height: 3px;
+  }
+  .project-card.active::before   { background: linear-gradient(90deg, #10b981, #059669); }
+  .project-card.planning::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .project-card.archived::before { background: linear-gradient(90deg, #94a3b8, #64748b); }
+
+  .project-head { display: flex; justify-content: space-between; align-items: start; margin-bottom: .5rem; gap: .8rem; }
+  .project-name { font-size: 1.05rem; font-weight: 700; }
+  .project-desc { font-size: .82rem; color: var(--text-2); margin-bottom: .8rem; line-height: 1.5; }
+  .progress-row {
+    background: var(--surface-2); border-radius: 9px;
+    padding: .55rem .8rem; margin-bottom: .7rem;
+  }
+  .progress-label { font-size: .7rem; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; margin-bottom: .15rem; }
+  .progress-text { font-size: .85rem; font-weight: 600; }
+  .progress { height: 5px; background: var(--surface-3); border-radius: 3px; margin-top: .4rem; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width .3s; }
+  .progress-fill.green  { background: linear-gradient(90deg, #10b981, #059669); }
+  .progress-fill.orange { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .progress-fill.gray   { background: #94a3b8; }
+
+  .chips { display: flex; gap: .35rem; flex-wrap: wrap; }
+  .chip {
+    font-size: .7rem; padding: .2rem .55rem; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+  }
+  .chip.warn { border-color: #fbbf24; color: #d97706; background: var(--orange-light); }
+
+  /* ── Tip ── */
+  .tip-list { list-style: none; }
+  .tip-item {
+    display: flex; gap: .85rem;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .85rem;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .tip-item:last-child { border-bottom: none; }
+  .tip-icon {
+    width: 32px; height: 32px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: .95rem;
+  }
+  .tip-item strong { color: var(--text); font-weight: 700; }
+
+  /* ── Path display ── */
+  .path-row {
+    display: flex; align-items: center; gap: .8rem;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .path-row:last-child { border-bottom: none; }
+  .path-icon {
+    width: 32px; height: 32px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: .9rem;
+  }
+  .path-info { flex: 1; min-width: 0; }
+  .path-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .79rem; color: var(--text);
+    word-break: break-all;
+  }
+  .path-desc { font-size: .76rem; color: var(--text-2); margin-top: .15rem; }
+
+  /* ── Hook row ── */
+  .hook-row { padding: .9rem 0; border-bottom: 1px solid var(--border); }
+  .hook-row:last-child { border-bottom: none; }
+  .hook-row:first-child { padding-top: .2rem; }
+  .hook-head { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin-bottom: .35rem; }
+  .hook-name { font-size: .9rem; font-weight: 700; color: var(--text); }
+  .hook-type {
+    font-family: 'JetBrains Mono', monospace; font-size: .7rem;
+    color: var(--text-3); background: var(--surface-2);
+    padding: .12rem .45rem; border-radius: 5px;
+  }
+  .hook-desc { font-size: .82rem; color: var(--text-2); line-height: 1.55; }
+
+  /* ── Feature card ── */
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.4rem; transition: border-color .15s, box-shadow .15s;
+  }
+  .feature-card:hover { border-color: var(--border-2); box-shadow: var(--shadow); }
+  .feature-card .feature-title {
+    font-size: 1rem; font-weight: 700; margin-bottom: .35rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .feature-card .feature-body {
+    font-size: .85rem; color: var(--text-2); line-height: 1.6;
+  }
+  .feature-card .feature-body strong { color: var(--text); }
+  .feature-card .feature-body ul { margin: .4rem 1.4rem 0 0; line-height: 1.8; }
+  .feature-card .feature-meta {
+    margin-top: .75rem; padding: .55rem .75rem;
+    background: var(--surface-2); border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+    color: var(--text-2); line-height: 1.5;
+  }
+
+  /* ── Code inline ── */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82em;
+    background: var(--surface-2);
+    color: var(--text);
+    padding: .12rem .42rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    word-break: break-word;
+  }
+
+  /* ── Helpers ── */
+  .hidden { display: none !important; }
+  mark { background: #fef08a; color: var(--text); padding: 0 .15rem; border-radius: 2px; font-weight: 600; }
+
+  .info-banner {
+    background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: .8rem 1rem;
+    font-size: .8rem;
+    color: #1e40af;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .info-banner .info-icon { font-size: 1rem; }
+
+  .empty-state {
+    text-align: center; padding: 3.5rem 1rem;
+    color: var(--text-3); font-size: .92rem;
+  }
+  .empty-state .icon { font-size: 2rem; margin-bottom: .6rem; opacity: .5; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    color: var(--text-3);
+    font-size: .77rem;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+  .footer code { background: white; }
+
+  /* ── Responsive ── */
+  @media (max-width: 720px) {
+    .topbar { padding: .75rem 1rem; flex-wrap: wrap; gap: .6rem; }
+    .search-wrap { order: 3; max-width: 100%; flex: 1 1 100%; }
+    .topbar-meta { display: none; }
+    .tabs-nav { padding: 0 .8rem; top: 105px; }
+    .tab { padding: .75rem .7rem; font-size: .8rem; }
+    .container { padding: 1.2rem .9rem 2rem; }
+    .hero { padding: 1.2rem; }
+    .section-title { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════ TOPBAR ════════ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">⚡</div>
+    <div class="brand-text">
+      <div class="brand-name">Claude Code</div>
+      <div class="brand-sub">מרכז המידע הראשי</div>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search" class="search-input" placeholder="חפש קיצור, פקודה, סקיל, hook, פרויקט, נתיב..." autocomplete="off">
+    <span class="search-hint">/</span>
+  </div>
+  <div class="topbar-meta">
+    <span class="dot"></span>
+    <span>עודכן 12 מאי 2026</span>
+  </div>
+</header>
+
+<!-- ════════ TABS ════════ -->
+<nav class="tabs-nav" role="tablist">
+  <button class="tab active" data-tab="shortcuts" role="tab">⌨️ קיצורי מקלדת <span class="tab-count">25</span></button>
+  <button class="tab" data-tab="commands" role="tab">🚀 פקודות <span class="tab-count">15</span></button>
+  <button class="tab" data-tab="skills" role="tab">🧠 סקילים <span class="tab-count">113</span></button>
+  <button class="tab" data-tab="features" role="tab">✨ פיצ'רים <span class="tab-count">9</span></button>
+  <button class="tab" data-tab="hooks" role="tab">🪝 Hooks &amp; Rules <span class="tab-count">10</span></button>
+  <button class="tab" data-tab="projects" role="tab">📁 פרויקטים <span class="tab-count">3</span></button>
+  <button class="tab" data-tab="tips" role="tab">💡 טיפים ומיקומים</button>
+</nav>
+
+<main class="container">
+
+<!-- ════════════════════════════════════════
+     TAB 1 : SHORTCUTS
+════════════════════════════════════════ -->
+<section class="tab-content active" id="shortcuts">
+
+  <div class="hero">
+    <div class="hero-text">
+      <h1 class="hero-title">⌨️ קיצורי מקלדת</h1>
+      <p class="hero-sub">המקלדת היא הממשק שלך מול Claude Code. הקיצורים האלה חוסכים דקות בכל שיחה. לחץ <span class="kbd">?</span> בתוך השיחה לראות את הקיצורים הזמינים בסביבה שלך.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">8</span><span class="stat-label">חיוניים</span></div>
+      <div class="stat"><span class="stat-num">25</span><span class="stat-label">סך הכל</span></div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2">
+
+    <!-- Essential -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-red">🔥</span>חיוניים — שווים זהב</div>
+      </div>
+
+      <div class="shortcut-row" data-search="esc rewind חזור אחורה undo">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Esc</span><span class="plus">+</span><span class="kbd">Esc</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">Rewind — חזור אחורה בשיחה</div>
+          <div class="when">משחזר קוד ו/או שיחה לנקודה קודמת. כמו "Undo" לכל השיחה. הקיצור הכי שימושי שיש.</div>
+        </div>
+        <span class="badge badge-essential">קריטי</span>
+      </div>
+
+      <div class="shortcut-row" data-search="shift tab permission modes acceptedits plan הרשאות">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Shift</span><span class="plus">+</span><span class="kbd">Tab</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">החלפת מצב הרשאות</div>
+          <div class="when">סבב בין <code>default</code> → <code>acceptEdits</code> → <code>plan</code>. עובד מהר בלי לאשר כל edit, או נכנס למצב תכנון לפני ביצוע.</div>
+        </div>
+        <span class="badge badge-essential">קריטי</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl r reverse search history חיפוש פרומפטים">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">R</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">חיפוש בהיסטוריית פרומפטים</div>
+          <div class="when">חיפוש אינטראקטיבי בכל מה שכתבת בעבר. <span class="kbd">Ctrl</span>+<span class="kbd">S</span> משנה היקף: שיחה → פרויקט → הכל. <span class="kbd">Tab</span> לקבל, <span class="kbd">Enter</span> להריץ.</div>
+        </div>
+        <span class="badge badge-essential">קריטי</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl b background רקע task">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">B</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">העברת פעולה לרקע</div>
+          <div class="when">פקודות bash ארוכות (build, dev server, tests) — Ctrl+B מעביר לרקע ומחזיר אותך לשיחה. הפלט נשמר לקובץ ש-Claude יכול לקרוא.</div>
+        </div>
+        <span class="badge badge-recommended">חיוני</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl t task list משימות">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">T</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">הצג/הסתר רשימת משימות</div>
+          <div class="when">כש-Claude עובד על משהו מורכב הוא בונה task list. הקיצור מציג עד 5 משימות בסטטוס. שואלים "show all tasks" לראות הכל.</div>
+        </div>
+        <span class="badge badge-recommended">חיוני</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl o transcript viewer תצוגה">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">O</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">Transcript viewer — כל מה שקורה</div>
+          <div class="when">פותח תצוגה מפורטת של כל קריאות הכלים. בתוך התצוגה: <span class="kbd">[</span> זורק את השיחה ל-scrollback (ל-Cmd+F), <span class="kbd">v</span> פותח בעורך טקסט.</div>
+        </div>
+        <span class="badge badge-recommended">חיוני</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl g editor פתח עורך">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">G</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">פתח את הפרומפט בעורך חיצוני</div>
+          <div class="when">לפרומפטים ארוכים — פותח את הטקסט ב-VSCode/Notepad. סוגרים — וזה חוזר לשיחה. לכתיבה רצינית, חובה.</div>
+        </div>
+        <span class="badge badge-recommended">חיוני</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl v paste image הדבקת תמונה">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">V</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">הדבקת תמונה מהזיכרון</div>
+          <div class="when">צילום מסך → Ctrl+V → מוסיף <code>[Image #1]</code> בפרומפט. Claude רואה את התמונה ואפשר להזכיר אותה במקומות שונים בפרומפט.</div>
+        </div>
+        <span class="badge badge-recommended">חיוני</span>
+      </div>
+    </div>
+
+    <!-- Modes & editing -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-blue">⚡</span>מצבים ועריכה</div>
+      </div>
+
+      <div class="shortcut-row" data-search="alt p option model החלפת מודל">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Alt</span><span class="plus">+</span><span class="kbd">P</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">החלפת מודל בלי לאבד פרומפט</div>
+          <div class="when">עובר בין Opus → Sonnet → Haiku בלי למחוק את מה שכתבת. שימושי לחסוך עלות במשימות פשוטות.</div>
+        </div>
+        <span class="badge badge-useful">שימושי</span>
+      </div>
+
+      <div class="shortcut-row" data-search="alt t extended thinking חשיבה עמוקה">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Alt</span><span class="plus">+</span><span class="kbd">T</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">הפעל/בטל extended thinking</div>
+          <div class="when">"חושב לעומק" — Claude מקצה יותר חשיבה לפני תשובה. למשימות קשות, debugging מורכב, אדריכלות.</div>
+        </div>
+        <span class="badge badge-useful">שימושי</span>
+      </div>
+
+      <div class="shortcut-row" data-search="alt o fast mode מהיר">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Alt</span><span class="plus">+</span><span class="kbd">O</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">הפעל/בטל Fast mode</div>
+          <div class="when">Opus 4.6 עם פלט מהיר יותר (לא מודל קטן יותר). למשימות שצריכות זריזות.</div>
+        </div>
+        <span class="badge badge-useful">שימושי</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl x k kill subagents עצור סוכנים">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">X</span><span class="plus">,</span><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">K</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">עצור את כל הסוכנים שרצים ברקע</div>
+          <div class="when">להריץ פעמיים תוך 3 שניות לאישור. כשיש 5 agents שרצים בו-זמנית וצריך לעצור הכל.</div>
+        </div>
+        <span class="badge badge-useful">בקרה</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl l redraw screen מסך רענון">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">L</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">רענון מסך</div>
+          <div class="when">המסך התבלגן? מצייר מחדש בלי לאבד שיחה.</div>
+        </div>
+        <span class="badge badge-useful">תיקון</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl c interrupt cancel ביטול">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">C</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">ביטול הקלט הנוכחי או הפסקת ה-generation</div>
+          <div class="when">תקיעה? Claude כתב יותר מדי? לחץ פעם אחת.</div>
+        </div>
+        <span class="badge badge-useful">בסיסי</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl d exit eof יציאה">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">D</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">יציאה מ-Claude Code</div>
+          <div class="when">EOF — סוגר את ה-session.</div>
+        </div>
+        <span class="badge badge-useful">בסיסי</span>
+      </div>
+
+      <div class="shortcut-row" data-search="up down arrows history history navigation">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">↑</span><span class="plus">/</span><span class="kbd">↓</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">ניווט בקלט / היסטוריית פקודות</div>
+          <div class="when">בקלט רב-שורות זז קודם בתוך הפרומפט. כשהגעת לקצה — עובר להיסטוריית פקודות.</div>
+        </div>
+        <span class="badge badge-useful">ניווט</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Multiline + Quick prefixes + Text editing -->
+  <div class="grid grid-cols-2" style="margin-top: 1rem;">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-purple">📝</span>שורות מרובות (Multiline)</div>
+      </div>
+      <div class="card-sub">איך יורדים שורה בלי לשלוח את הפרומפט.</div>
+
+      <div class="shortcut-row" data-search="backslash enter multiline שורה">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">\</span><span class="plus">+</span><span class="kbd">Enter</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">עובד בכל טרמינל — בלי הגדרות</div>
+          <div class="when">הדרך הכי בטוחה. בלי כאב ראש של תאימות.</div>
+        </div>
+        <span class="badge badge-recommended">מומלץ</span>
+      </div>
+
+      <div class="shortcut-row" data-search="shift enter multiline">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Shift</span><span class="plus">+</span><span class="kbd">Enter</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">Native ב-Windows Terminal, iTerm2, וכו'</div>
+          <div class="when">הקלאסיקה. עובד אם הטרמינל תומך.</div>
+        </div>
+        <span class="badge badge-useful">native</span>
+      </div>
+
+      <div class="shortcut-row" data-search="ctrl j multiline newline">
+        <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">J</span></span></div>
+        <div class="shortcut-info">
+          <div class="what">תמיד עובד, בלי הגדרות</div>
+          <div class="when">פתרון fallback אוניברסלי.</div>
+        </div>
+        <span class="badge badge-useful">backup</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-green">⚡</span>תחיליות מהירות</div>
+      </div>
+      <div class="card-sub">סימן בודד בתחילת השורה משנה את משמעות הקלט.</div>
+
+      <div class="shortcut-row" data-search="@ file path autocomplete השלמת קבצים">
+        <div class="shortcut-keys"><span class="kbd">@</span></div>
+        <div class="shortcut-info">
+          <div class="what">השלמה אוטומטית לנתיב קובץ</div>
+          <div class="when">כתוב <code>@src/</code> ותקבל רשימת קבצים. הרבה יותר מהיר מהקלדת נתיב מלא.</div>
+        </div>
+        <span class="badge badge-recommended">חיוני</span>
+      </div>
+
+      <div class="shortcut-row" data-search="! shell mode bash הרץ פקודה">
+        <div class="shortcut-keys"><span class="kbd">!</span></div>
+        <div class="shortcut-info">
+          <div class="what">Shell mode — הרץ פקודה ישירות</div>
+          <div class="when">לדוגמה <code>! npm test</code>. הפלט נכנס לשיחה כקונטקסט. <span class="kbd">Tab</span> משלים מהיסטוריית פקודות בפרויקט.</div>
+        </div>
+        <span class="badge badge-recommended">חיוני</span>
+      </div>
+
+      <div class="shortcut-row" data-search="/ slash commands skill פקודות">
+        <div class="shortcut-keys"><span class="kbd">/</span></div>
+        <div class="shortcut-info">
+          <div class="what">פקודה או סקיל</div>
+          <div class="when">פותח תפריט עם כל הפקודות, הסקילים, וה-MCP commands. הקלדה מסננת.</div>
+        </div>
+        <span class="badge badge-recommended">חיוני</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Text editing within prompt -->
+  <div class="card" style="margin-top: 1rem;">
+    <div class="card-header">
+      <div class="card-title-h"><span class="card-icon icon-blue">✏️</span>עריכת טקסט בתוך הפרומפט</div>
+    </div>
+
+    <div class="grid grid-cols-2">
+      <div>
+        <div class="shortcut-row" data-search="ctrl a beginning line">
+          <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">A</span></span></div>
+          <div class="shortcut-info">
+            <div class="what">קפיצה לתחילת שורה</div>
+          </div>
+        </div>
+        <div class="shortcut-row" data-search="ctrl e end line">
+          <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">E</span></span></div>
+          <div class="shortcut-info">
+            <div class="what">קפיצה לסוף שורה</div>
+          </div>
+        </div>
+        <div class="shortcut-row" data-search="ctrl k delete end line">
+          <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">K</span></span></div>
+          <div class="shortcut-info">
+            <div class="what">מחיקה עד סוף השורה</div>
+            <div class="when">הטקסט נשמר ואפשר להדביק עם Ctrl+Y.</div>
+          </div>
+        </div>
+        <div class="shortcut-row" data-search="ctrl u delete start line">
+          <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">U</span></span></div>
+          <div class="shortcut-info">
+            <div class="what">מחיקה מהסמן עד תחילת שורה</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="shortcut-row" data-search="ctrl w delete word">
+          <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">W</span></span></div>
+          <div class="shortcut-info">
+            <div class="what">מחיקת מילה קודמת</div>
+            <div class="when">ב-Windows גם <span class="kbd">Ctrl</span>+<span class="kbd">Backspace</span>.</div>
+          </div>
+        </div>
+        <div class="shortcut-row" data-search="ctrl y paste deleted">
+          <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">Y</span></span></div>
+          <div class="shortcut-info">
+            <div class="what">הדבקת טקסט שנמחק</div>
+            <div class="when">מדביק טקסט שנמחק עם Ctrl+K/U/W.</div>
+          </div>
+        </div>
+        <div class="shortcut-row" data-search="alt b backward word">
+          <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Alt</span><span class="plus">+</span><span class="kbd">B</span></span></div>
+          <div class="shortcut-info">
+            <div class="what">קפיצת מילה אחורה</div>
+          </div>
+        </div>
+        <div class="shortcut-row" data-search="alt f forward word">
+          <div class="shortcut-keys"><span class="kbd-combo"><span class="kbd">Alt</span><span class="plus">+</span><span class="kbd">F</span></span></div>
+          <div class="shortcut-info">
+            <div class="what">קפיצת מילה קדימה</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-banner" style="margin-top: 1rem;">
+    <span class="info-icon">📚</span>
+    <span>רפרנס מלא: <code>code.claude.com/docs/en/interactive-mode</code> · בתוך השיחה: לחץ <span class="kbd">?</span> לרשימת קיצורים בסביבה שלך</span>
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════════
+     TAB 2 : COMMANDS
+════════════════════════════════════════ -->
+<section class="tab-content" id="commands">
+
+  <div class="section-head">
+    <h1 class="section-title">🚀 פקודות Slash</h1>
+    <p class="section-desc">פקודת Slash = קיצור דרך שמפעיל "סקריפט" ארוך מוכן מראש. במקום לסביר כל פעם — כותבים <code>/שם</code> ו-Claude יודע מה לעשות.</p>
+  </div>
+
+  <div class="grid grid-cols-2">
+
+    <!-- Global commands -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-green">🌐</span>גלובליות — בכל פרויקט</div>
+        <span class="badge badge-global">גלובלי</span>
+      </div>
+
+      <div class="item-row" data-search="new-project פתיחת פרויקט חדש">
+        <div class="item-cmd">/new-project</div>
+        <div class="item-info">
+          <div class="what">פותח פרויקט חדש מאפס</div>
+          <div class="when">יוצר CLAUDE.md, מפת-דרך.html, תיקיות מסודרות, ומגדיר את כל הכלים.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="phase-done סיום שלב">
+        <div class="item-cmd">/phase-done</div>
+        <div class="item-info">
+          <div class="what">מסמן שלב כהושלם</div>
+          <div class="when"><code>/phase-done 4</code> מעדכן את מפת-דרך.html ומזיז את החץ לשלב הבא.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="morning-brief תדריך בוקר">
+        <div class="item-cmd">/morning-brief</div>
+        <div class="item-info">
+          <div class="what">תדריך בוקר — "איפה עצרנו?"</div>
+          <div class="when">פותח שיחה חדשה? Claude קורא את כל הזיכרון ומחזיר: מה נעשה, מה הבא, מה תקוע.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="tasks משימות p0 p1">
+        <div class="item-cmd">/tasks</div>
+        <div class="item-info">
+          <div class="what">רשימת משימות לפי דחיפות</div>
+          <div class="when">P0 = שריפות · P1 = היום · P2 = השבוע · P3 = כשיהיה זמן.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="smira שמירה סיכום שיחה">
+        <div class="item-cmd">/smira</div>
+        <div class="item-info">
+          <div class="what">שומר סיכום של השיחה הנוכחית</div>
+          <div class="when">לפני סגירת חלון — Claude כותב סיכום מסודר לתיקיית השיחות.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="btw side question שאלה צד">
+        <div class="item-cmd">/btw</div>
+        <div class="item-info">
+          <div class="what">שאלה צדדית בלי לזהם הקשר</div>
+          <div class="when">תשובה זמנית בחלון נפתח. עובד גם <em>תוך כדי</em> ש-Claude עסוק.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="recap session summary סיכום">
+        <div class="item-cmd">/recap</div>
+        <div class="item-info">
+          <div class="what">סיכום מצב נוכחי של השיחה</div>
+          <div class="when">שורה אחת מסכמת. רץ אוטומטית כשחוזרים אחרי הפסקה של 3+ דקות.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="config settings הגדרות">
+        <div class="item-cmd">/config</div>
+        <div class="item-info">
+          <div class="what">הגדרות Claude Code</div>
+          <div class="when">theme, editor mode (vim/normal), session recap, prompt suggestions ועוד.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="clear ניקוי context">
+        <div class="item-cmd">/clear</div>
+        <div class="item-info">
+          <div class="what">ניקוי context לגמרי</div>
+          <div class="when">לפתוח שיחה חדשה כשהנושא משתנה. השיחה הקודמת נשמרת.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="compact summary טוקנים">
+        <div class="item-cmd">/compact</div>
+        <div class="item-info">
+          <div class="what">דחיסת השיחה לחיסכון בטוקנים</div>
+          <div class="when">מסכם את כל מה שהיה — ממשיכים מאיפה שעצרנו עם פחות context.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="voice dictation קול">
+        <div class="item-cmd">/voice</div>
+        <div class="item-info">
+          <div class="what">הפעלת דיקטציה קולית</div>
+          <div class="when">החזק <span class="kbd">Space</span> כדי לדבר. <code>/voice tap</code> ל-toggle בלחיצה.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CRM commands -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-blue">🏛️</span>CRM כולל — רק בפרויקט זה</div>
+        <span class="badge badge-crm">CRM</span>
+      </div>
+
+      <div class="item-row" data-search="new-module מודול דף טופס api">
+        <div class="item-cmd">/new-module</div>
+        <div class="item-info">
+          <div class="what">בונה מודול שלם — דף + טופס + API + DB</div>
+          <div class="when">"אני רוצה מודול לניהול X" — Claude בונה הכל: רשימה, טופס, חיבור DB, ואבטחה.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="new-api endpoint">
+        <div class="item-cmd">/new-api</div>
+        <div class="item-info">
+          <div class="what">יוצר נקודת חיבור לבסיס הנתונים</div>
+          <div class="when">קוד מוכן עם אימות, ולידציה, וטיפול בשגיאות.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="new-form טופס">
+        <div class="item-cmd">/new-form</div>
+        <div class="item-info">
+          <div class="what">בונה טופס עם בדיקות קלט אוטומטיות</div>
+          <div class="when">תורם, הוצאה, מילגה — כולל ולידציה לכל שדה.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="new-table טבלה">
+        <div class="item-cmd">/new-table</div>
+        <div class="item-info">
+          <div class="what">טבלת נתונים עם חיפוש + דפדוף</div>
+          <div class="when">טבלה עברית RTL, מותאמת ל-75,000 שורות בלי שהדפדפן יקרוס.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="new-schema prisma">
+        <div class="item-cmd">/new-schema</div>
+        <div class="item-info">
+          <div class="what">מוסיף "טבלה" חדשה לבסיס הנתונים</div>
+          <div class="when">Prisma schema — שדות, סוגים, חובה/לא חובה.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="new-report excel דוח">
+        <div class="item-cmd">/new-report</div>
+        <div class="item-info">
+          <div class="what">בונה עמוד דוח + ייצוא Excel</div>
+          <div class="when">דוח חודשי, גבאים, קופות — מוכן להדפסה.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="phase-start שלב חדש">
+        <div class="item-cmd">/phase-start</div>
+        <div class="item-info">
+          <div class="what">מתחיל שלב חדש בפיתוח</div>
+          <div class="when">מעדכן CLAUDE.md ומכין את Claude עם ההקשר.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="check-security אבטחה">
+        <div class="item-cmd">/check-security</div>
+        <div class="item-info">
+          <div class="what">סורק את כל הקוד לאיתור בעיות אבטחה</div>
+          <div class="when">בודק הגנת דפים, בעיות ולידציה, וחורי SQL injection.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="migrate-data google sheets">
+        <div class="item-cmd">/migrate-data</div>
+        <div class="item-info">
+          <div class="what">מייבא נתונים מ-Google Sheets</div>
+          <div class="when">שלב 6 בלבד — מעביר את כל הנתונים מ-2020 עם בדיקות שלמות.</div>
+        </div>
+      </div>
+
+      <div class="item-row" data-search="fix-bug תיקון באג">
+        <div class="item-cmd">/fix-bug</div>
+        <div class="item-info">
+          <div class="what">חוקר ומתקן תקלה</div>
+          <div class="when">תאר את הבעיה — Claude קורא קבצים, מאתר שורש, ומציג פתרון.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════════
+     TAB 3 : SKILLS
+════════════════════════════════════════ -->
+<section class="tab-content" id="skills">
+
+  <div class="section-head">
+    <h1 class="section-title">🧠 סקילים — 113 מותקנים</h1>
+    <p class="section-desc">סקיל = פרומפט מפורט שמאוחסן בקובץ. כותבים <code>/שם</code> ו-Claude עושה הכל אוטומטית. <strong>Claude יכול גם להפעיל סקיל מעצמו</strong> כשמזהה מילות מפתח.</p>
+  </div>
+
+  <div class="info-banner">
+    <span class="info-icon">📍</span>
+    <span>נמצאים ב: <code>C:\Users\USER\.claude\skills\</code></span>
+  </div>
+
+  <div class="grid grid-cols-2">
+
+    <!-- Mine + Communication -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-blue">🏛️</span>הסקילים שלי</div>
+      </div>
+
+      <div class="item-row" data-search="project-review סקירה crm">
+        <div class="item-cmd purple">/project-review</div>
+        <div class="item-info"><div class="what">סקירה מלאה של CRM + עדכון כל המסמכים</div></div>
+      </div>
+      <div class="item-row" data-search="claudability automation">
+        <div class="item-cmd purple">/claudability-analyzer</div>
+        <div class="item-info"><div class="what">מנתח מה אפשר לאוטומט במקצוע שלך</div></div>
+      </div>
+      <div class="item-row" data-search="whatsapp green api הודעות">
+        <div class="item-cmd purple">/whatsapp</div>
+        <div class="item-info"><div class="what">שליחת הודעות/תמונות/קול ב-WhatsApp דרך Green API</div></div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">📡 תקשורת</div>
+        <div class="item-row" data-search="gmail מייל">
+          <div class="item-cmd purple">/gmail</div>
+          <div class="item-info"><div class="what">שליחה וקריאת מיילים מג'ימייל</div></div>
+        </div>
+        <div class="item-row" data-search="calendar יומן">
+          <div class="item-cmd purple">/calendar</div>
+          <div class="item-info"><div class="what">ניהול אירועים ביומן גוגל</div></div>
+        </div>
+        <div class="item-row" data-search="zoom פגישה">
+          <div class="item-cmd purple">/zoom-meeting</div>
+          <div class="item-info"><div class="what">תזמון פגישות זום עם הזמנות אוטומטיות</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video & Audio -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-red">🎬</span>וידאו ואודיו</div>
+      </div>
+
+      <div class="item-row" data-search="speech tts קול עברי">
+        <div class="item-cmd purple">/speech-generator</div>
+        <div class="item-info"><div class="what">טקסט → קובץ אודיו עם קול אנושי עברי</div></div>
+      </div>
+      <div class="item-row" data-search="youtube downloader">
+        <div class="item-cmd purple">/youtube-downloader</div>
+        <div class="item-info"><div class="what">הורדת סרטונים מיוטיוב</div></div>
+      </div>
+      <div class="item-row" data-search="youtube uploader העלאה">
+        <div class="item-cmd purple">/youtube-uploader</div>
+        <div class="item-info"><div class="what">העלאת סרטונים ליוטיוב</div></div>
+      </div>
+      <div class="item-row" data-search="translate video תרגום">
+        <div class="item-cmd purple">/translate-video</div>
+        <div class="item-info"><div class="what">תמלול + תרגום + שיפור לרמת דובר-אם</div></div>
+      </div>
+      <div class="item-row" data-search="transcribe תמלול whisper">
+        <div class="item-cmd purple">/transcribe</div>
+        <div class="item-info">
+          <div class="what">תמלול אודיו/וידאו</div>
+          <div class="when">Whisper (מקומי, חינם) או ElevenLabs.</div>
+        </div>
+      </div>
+      <div class="item-row" data-search="embed subtitles srt כתוביות">
+        <div class="item-cmd purple">/embed-subtitles</div>
+        <div class="item-info"><div class="what">שריפת כתוביות SRT על סרטונים עם FFmpeg</div></div>
+      </div>
+      <div class="item-row" data-search="kinetic video">
+        <div class="item-cmd purple">/kinetic-video-creator</div>
+        <div class="item-info"><div class="what">יצירת סרטוני קינטיק</div></div>
+      </div>
+      <div class="item-row" data-search="music מוסיקה">
+        <div class="item-cmd purple">/music-generator</div>
+        <div class="item-info"><div class="what">יצירת מוסיקה עם AI</div></div>
+      </div>
+    </div>
+
+    <!-- Design & Creation -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-purple">🖼️</span>יצירה ועיצוב</div>
+      </div>
+
+      <div class="item-row" data-search="image gemini fal תמונות">
+        <div class="item-cmd purple">/image-generation</div>
+        <div class="item-info"><div class="what">יצירת תמונות עם Gemini / fal.ai, וידאו עם Grok</div></div>
+      </div>
+      <div class="item-row" data-search="poster פוסטר">
+        <div class="item-cmd purple">/nano-banana-poster</div>
+        <div class="item-info"><div class="what">יצירת פוסטרים שיווקיים עם AI</div></div>
+      </div>
+      <div class="item-row" data-search="cinematic slides מצגת">
+        <div class="item-cmd purple">/cinematic-slides</div>
+        <div class="item-info"><div class="what">מצגות עם רקע וידאו AI</div></div>
+      </div>
+      <div class="item-row" data-search="presentation מצגת">
+        <div class="item-cmd purple">/presentation-architect</div>
+        <div class="item-info"><div class="what">רעיון → תוכנית מצגת מפורטת</div></div>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-orange">📄</span>מסמכים ופרסום</div>
+      </div>
+
+      <div class="item-row" data-search="html pdf">
+        <div class="item-cmd purple">/html-to-pdf</div>
+        <div class="item-info"><div class="what">HTML → PDF עם RTL מלא</div></div>
+      </div>
+      <div class="item-row" data-search="html pptx powerpoint">
+        <div class="item-cmd purple">/html-to-pptx</div>
+        <div class="item-info"><div class="what">HTML → מצגת PowerPoint בעברית</div></div>
+      </div>
+      <div class="item-row" data-search="wordpress פרסום">
+        <div class="item-cmd purple">/wordpress-publisher</div>
+        <div class="item-info"><div class="what">פרסום תוכן לוורדפרס</div></div>
+      </div>
+      <div class="item-row" data-search="github pages deploy">
+        <div class="item-cmd purple">/gh-pages-deploy</div>
+        <div class="item-info"><div class="what">העלאת אתרים סטטיים ל-GitHub Pages</div></div>
+      </div>
+      <div class="item-row" data-search="make pdf publication">
+        <div class="item-cmd purple">/make-pdf</div>
+        <div class="item-info">
+          <div class="what">Markdown → PDF איכותי</div>
+          <div class="when">שוליים, מספור עמודים, TOC, watermark.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Knowledge -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-blue">📚</span>ידע ולמידה</div>
+      </div>
+
+      <div class="item-row" data-search="deep interview ראיון עומק">
+        <div class="item-cmd purple">/deep-interview</div>
+        <div class="item-info"><div class="what">ראיון עומק שמחלץ ומארגן ידע</div></div>
+      </div>
+      <div class="item-row" data-search="learn ידע">
+        <div class="item-cmd purple">/learn</div>
+        <div class="item-info"><div class="what">מלמד את Claude נושא חדש — שומר את הידע</div></div>
+      </div>
+      <div class="item-row" data-search="tutorial creator הקלטות מסך">
+        <div class="item-cmd purple">/tutorial-creator</div>
+        <div class="item-info"><div class="what">יצירת טוטוריאלים מקצועיים מהקלטות מסך</div></div>
+      </div>
+      <div class="item-row" data-search="tutorial narration קריינות">
+        <div class="item-cmd purple">/tutorial-narration-writer</div>
+        <div class="item-info"><div class="what">כתיבת טקסטים לקריינות בסגנון אישי</div></div>
+      </div>
+      <div class="item-row" data-search="search history חיפוש">
+        <div class="item-cmd purple">/search-history</div>
+        <div class="item-info"><div class="what">חיפוש בכל היסטוריית השיחות בכל הפרויקטים</div></div>
+      </div>
+    </div>
+
+    <!-- Helpers -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-green">🛠️</span>כלי עזר</div>
+      </div>
+
+      <div class="item-row" data-search="contact איש קשר">
+        <div class="item-cmd purple">/get-contact</div>
+        <div class="item-info"><div class="what">חיפוש פרטי איש קשר</div></div>
+      </div>
+      <div class="item-row" data-search="find project">
+        <div class="item-cmd purple">/find-my-project</div>
+        <div class="item-info"><div class="what">מוצא פרויקט אג'נטי ראשון דרך כאבים יומיומיים</div></div>
+      </div>
+      <div class="item-row" data-search="reality check">
+        <div class="item-cmd purple">/reality-check</div>
+        <div class="item-info"><div class="what">בדיקת מציאות על רעיון/תוכנית</div></div>
+      </div>
+      <div class="item-row" data-search="creative seeds">
+        <div class="item-cmd purple">/creative-seeds</div>
+        <div class="item-info"><div class="what">חדירת יצירתיות לפני משימות יצירתיות</div></div>
+      </div>
+      <div class="item-row" data-search="aviz installer">
+        <div class="item-cmd purple">/aviz-skills-installer</div>
+        <div class="item-info"><div class="what">התקנה אוטומטית של סקילים חדשים</div></div>
+      </div>
+    </div>
+
+    <!-- Claude Code Management -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-blue">⚙️</span>ניהול Claude Code</div>
+        <span class="badge badge-global">גלובלי</span>
+      </div>
+
+      <div class="item-row" data-search="update-config settings">
+        <div class="item-cmd">/update-config</div>
+        <div class="item-info"><div class="what">עדכון settings.json — hooks, permissions, env</div></div>
+      </div>
+      <div class="item-row" data-search="loop interval">
+        <div class="item-cmd">/loop</div>
+        <div class="item-info"><div class="what">הרצת פקודה כל X זמן בלופ אוטומטי</div></div>
+      </div>
+      <div class="item-row" data-search="schedule cron">
+        <div class="item-cmd">/schedule</div>
+        <div class="item-info"><div class="what">תזמון סוכן לרוץ על cron schedule</div></div>
+      </div>
+      <div class="item-row" data-search="review pr">
+        <div class="item-cmd">/review</div>
+        <div class="item-info"><div class="what">סקירת Pull Request</div></div>
+      </div>
+      <div class="item-row" data-search="security review">
+        <div class="item-cmd">/security-review</div>
+        <div class="item-info"><div class="what">סקירת אבטחה מלאה על השינויים הנוכחיים</div></div>
+      </div>
+      <div class="item-row" data-search="init claude.md">
+        <div class="item-cmd">/init</div>
+        <div class="item-info"><div class="what">יצירת CLAUDE.md חדש עם תיעוד הקוד הבייס</div></div>
+      </div>
+      <div class="item-row" data-search="keybindings מקלדת">
+        <div class="item-cmd">/keybindings-help</div>
+        <div class="item-info"><div class="what">התאמת קיצורי מקלדת (~/.claude/keybindings.json)</div></div>
+      </div>
+      <div class="item-row" data-search="simplify code">
+        <div class="item-cmd">/simplify</div>
+        <div class="item-info"><div class="what">סקירת קוד שהשתנה לאיכות, שימוש-חוזר ויעילות</div></div>
+      </div>
+      <div class="item-row" data-search="claude api anthropic sdk">
+        <div class="item-cmd">/claude-api</div>
+        <div class="item-info"><div class="what">בנייה ודיבוג אפליקציות עם Anthropic SDK</div></div>
+      </div>
+      <div class="item-row" data-search="token optimizer חיסכון">
+        <div class="item-cmd">/token-optimizer <span class="badge badge-new">NEW</span></div>
+        <div class="item-info"><div class="what">אופטימיזציה של חלון ה-context</div></div>
+      </div>
+      <div class="item-row" data-search="permission prompts allowlist">
+        <div class="item-cmd">/fewer-permission-prompts <span class="badge badge-new">NEW</span></div>
+        <div class="item-info"><div class="what">סורק שיחות ומוסיף allowlist להפחית אישורים</div></div>
+      </div>
+    </div>
+
+    <!-- gstack -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-purple">🧪</span>gstack — QA אוטומטי</div>
+        <span class="badge badge-skill">42 כלים</span>
+      </div>
+      <div class="card-sub">חבילה מ-garrytan/gstack. דרישה: Bun 1.3+</div>
+
+      <div class="item-row" data-search="qa testing אוטומטי">
+        <div class="item-cmd purple">/qa</div>
+        <div class="item-info"><div class="what">בדיקת אפליקציה בדפדפן + תיקון באגים אוטומטי + commit</div></div>
+      </div>
+      <div class="item-row" data-search="qa-only report בלבד">
+        <div class="item-cmd purple">/qa-only</div>
+        <div class="item-info"><div class="what">דוח באגים בלבד — ציון בריאות, screenshots</div></div>
+      </div>
+      <div class="item-row" data-search="browse headless">
+        <div class="item-cmd purple">/browse</div>
+        <div class="item-info"><div class="what">דפדפן headless מהיר — נווט, צלם, בדוק RTL</div></div>
+      </div>
+      <div class="item-row" data-search="cso security אבטחה">
+        <div class="item-cmd purple">/cso</div>
+        <div class="item-info"><div class="what">ביקורת אבטחה מלאה — secrets, OWASP, CI/CD</div></div>
+      </div>
+      <div class="item-row" data-search="canary deploy ניטור">
+        <div class="item-cmd purple">/canary</div>
+        <div class="item-info"><div class="what">ניטור post-deploy — שגיאות console, ביצועים</div></div>
+      </div>
+      <div class="item-row" data-search="review code merge">
+        <div class="item-cmd purple">/review</div>
+        <div class="item-info"><div class="what">ביקורת קוד לפני merge</div></div>
+      </div>
+      <div class="item-row" data-search="investigate debug">
+        <div class="item-cmd purple">/investigate</div>
+        <div class="item-info"><div class="what">ניפוי באגים שיטתי — 4 שלבים</div></div>
+      </div>
+      <div class="item-row" data-search="health quality">
+        <div class="item-cmd purple">/health</div>
+        <div class="item-info"><div class="what">ציון איכות קוד 0–10</div></div>
+      </div>
+      <div class="item-row" data-search="ship deploy pr">
+        <div class="item-cmd purple">/ship</div>
+        <div class="item-info"><div class="what">workflow שחרור — merge, tests, version, push, PR</div></div>
+      </div>
+      <div class="item-row" data-search="retro retrospective">
+        <div class="item-cmd purple">/retro</div>
+        <div class="item-info"><div class="what">רטרו שבועי — ניתוח commits ומגמות</div></div>
+      </div>
+      <div class="item-row" data-search="context save restore">
+        <div class="item-cmd purple">/context-save · /context-restore</div>
+        <div class="item-info"><div class="what">שמירה ושחזור של הקשר עבודה בין sessions</div></div>
+      </div>
+      <div class="item-row" data-search="gstack more נוספים">
+        <div class="item-cmd purple">+ 31 סקילי gstack נוספים</div>
+        <div class="item-info"><div class="when">autoplan, benchmark, design-shotgun, plan-ceo-review, office-hours, careful, guard, freeze, codex, make-pdf ועוד</div></div>
+      </div>
+    </div>
+
+    <!-- Vercel -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-blue">▲</span>Vercel — פריסה ותשתית</div>
+        <span class="badge badge-vercel">28 כלים</span>
+      </div>
+
+      <div class="item-row" data-search="vercel deploy">
+        <div class="item-cmd">/vercel:deploy</div>
+        <div class="item-info"><div class="what">פריסת הפרויקט ל-Vercel (dev/prod)</div></div>
+      </div>
+      <div class="item-row" data-search="vercel status">
+        <div class="item-cmd">/vercel:status</div>
+        <div class="item-info"><div class="what">סטטוס פריסות אחרונות</div></div>
+      </div>
+      <div class="item-row" data-search="vercel env environment">
+        <div class="item-cmd">/vercel:env</div>
+        <div class="item-info"><div class="what">ניהול משתני סביבה</div></div>
+      </div>
+      <div class="item-row" data-search="vercel nextjs app router">
+        <div class="item-cmd">/vercel:nextjs</div>
+        <div class="item-info"><div class="what">הנחיות מומחה Next.js App Router</div></div>
+      </div>
+      <div class="item-row" data-search="vercel ai sdk">
+        <div class="item-cmd">/vercel:ai-sdk</div>
+        <div class="item-info"><div class="what">Vercel AI SDK — בניית אפליקציות AI</div></div>
+      </div>
+      <div class="item-row" data-search="vercel auth clerk">
+        <div class="item-cmd">/vercel:auth</div>
+        <div class="item-info"><div class="what">אינטגרציית Auth — Clerk, Auth.js</div></div>
+      </div>
+      <div class="item-row" data-search="vercel storage blob kv">
+        <div class="item-cmd">/vercel:vercel-storage</div>
+        <div class="item-info"><div class="what">Blob, Edge Config, KV</div></div>
+      </div>
+      <div class="item-row" data-search="vercel functions edge serverless">
+        <div class="item-cmd">/vercel:vercel-functions</div>
+        <div class="item-info"><div class="what">Serverless + Edge Functions</div></div>
+      </div>
+      <div class="item-row" data-search="vercel shadcn ui">
+        <div class="item-cmd">/vercel:shadcn</div>
+        <div class="item-info"><div class="what">shadcn/ui — CLI, התקנת קומפוננטים</div></div>
+      </div>
+      <div class="item-row" data-search="vercel more נוספים">
+        <div class="item-cmd">+ 19 סקילי Vercel נוספים</div>
+        <div class="item-info"><div class="when">marketplace, ai-gateway, chat-sdk, turbopack, workflow, routing-middleware, runtime-cache, react-best-practices, vercel-cli, vercel-sandbox, vercel-agent, next-forge, next-cache-components, next-upgrade, env-vars, deployments-cicd, knowledge-update, bootstrap, verification</div></div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════════
+     TAB 4 : INTERACTIVE FEATURES
+════════════════════════════════════════ -->
+<section class="tab-content" id="features">
+
+  <div class="section-head">
+    <h1 class="section-title">✨ פיצ'רים אינטראקטיביים</h1>
+    <p class="section-desc">הפיצ'רים המתקדמים של Claude Code — דברים שמשנים את אופן העבודה אבל רוב המשתמשים לא יודעים שהם קיימים.</p>
+  </div>
+
+  <div class="grid grid-cols-2">
+
+    <div class="feature-card" data-search="btw side question שאלה צד">
+      <div class="feature-title">💬 שאלות צד עם /btw <span class="badge badge-new">NEW</span></div>
+      <div class="feature-body">
+        <strong>מה זה:</strong> כותבים <code>/btw מה היה שם הקובץ?</code> — Claude עונה בחלון נפתח שלא נכנס להיסטוריית השיחה.
+        <ul>
+          <li>שאלה מהירה במהלך משימה ארוכה — בלי להסיט את Claude</li>
+          <li>זמין גם <em>תוך כדי</em> ש-Claude עובד</li>
+          <li>רואה את כל ההקשר של השיחה (קוד שכבר נקרא, החלטות)</li>
+          <li>אין לו כלים — רק ידע ממה שכבר בקונטקסט</li>
+          <li>תשובה אחת בלבד — לדיון רב-תורי השתמש בפרומפט רגיל</li>
+        </ul>
+      </div>
+      <div class="feature-meta">/btw → תשובה זמנית → Space/Enter/Esc לסגור</div>
+    </div>
+
+    <div class="feature-card" data-search="recap session summary סיכום">
+      <div class="feature-title">🔄 Session Recap — סיכום אוטומטי</div>
+      <div class="feature-body">
+        <strong>אוטומטי:</strong> אחרי 3+ דקות שלא היית פעיל והטרמינל לא במוקד — Claude מכין סיכום ברקע. כשחוזרים — רואים אותו מיד.<br><br>
+        <strong>על דרישה:</strong> כתוב <code>/recap</code> בכל זמן.<br><br>
+        <strong>תנאים:</strong> מינימום 3 פניות בשיחה, אף פעם לא פעמיים ברצף.<br><br>
+        <strong>לכבות:</strong> <code>/config</code> → Session recap → off.
+      </div>
+    </div>
+
+    <div class="feature-card" data-search="prompt suggestions tab השלמות">
+      <div class="feature-title">🎯 Prompt Suggestions — השלמות חכמות</div>
+      <div class="feature-body">
+        <strong>מתי מופיע:</strong> בפתיחת שיחה — הצעה אפורה בתיבת הקלט מבוססת היסטוריית git שלך. אחרי תשובה — הצעה לצעד המשך טבעי.
+        <ul>
+          <li><span class="kbd">Tab</span> או <span class="kbd">→</span> — מקבל את ההצעה</li>
+          <li>אז <span class="kbd">Enter</span> — שולח</li>
+          <li>פשוט להקליד — מבטל את ההצעה</li>
+        </ul>
+        <strong>עלות:</strong> נמוכה מאוד — משתמש ב-prompt cache של השיחה.
+      </div>
+      <div class="feature-meta">לכבות: export CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false</div>
+    </div>
+
+    <div class="feature-card" data-search="voice קול דיקטציה">
+      <div class="feature-title">🎤 Voice Input — דיקטציה קולית</div>
+      <div class="feature-body">
+        <strong>שימוש:</strong> החזק <span class="kbd">Space</span> — דבר — שחרר. הטקסט מופיע בפרומפט.<br><br>
+        <strong>מצב Tap:</strong> <code>/voice tap</code> — לחיצה אחת להתחיל, לחיצה אחת לעצור.<br><br>
+        <strong>הגדרה:</strong> <code>/voice</code> להפעיל. דרושה הגדרה ראשונית פעם אחת.<br><br>
+        <strong>למה זה טוב:</strong> מסבירים בעיה ב-3 משפטים בקול במקום להקליד 5 שורות.
+      </div>
+    </div>
+
+    <div class="feature-card" data-search="background tasks רקע build dev server">
+      <div class="feature-title">📋 Background Tasks — תהליכים ברקע</div>
+      <div class="feature-body">
+        <strong>איך:</strong>
+        <ul>
+          <li>בקש מ-Claude להריץ ברקע</li>
+          <li>או לחץ <span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">B</span></span> כשהפקודה רצה</li>
+        </ul>
+        <strong>מתאים ל:</strong> webpack, vite, npm dev, jest, pytest, docker, terraform.<br><br>
+        <strong>פלט:</strong> Claude יכול לקרוא מקובץ עם Read.<br><br>
+        <strong>מגבלות:</strong> פלט עד 5GB, מסיים אוטומטית בסיום ה-session.
+      </div>
+      <div class="feature-meta">לכבות: CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1</div>
+    </div>
+
+    <div class="feature-card" data-search="pr review status github צבע">
+      <div class="feature-title">📊 PR Review Status בכותרת</div>
+      <div class="feature-body">
+        <strong>מה רואים:</strong> "PR #446" עם קו תחתי בצבע:
+        <ul style="line-height: 1.8;">
+          <li>🟢 ירוק — אושר</li>
+          <li>🟡 צהוב — ממתין לסקירה</li>
+          <li>🔴 אדום — דרושים שינויים</li>
+          <li>⚫ אפור — draft</li>
+          <li>🟣 סגול — מוזג</li>
+        </ul>
+        <strong>פתיחה:</strong> Cmd/Ctrl+click — נפתח בדפדפן.<br><br>
+        <strong>דרישה:</strong> <code>gh</code> CLI מותקן ומחובר.
+      </div>
+    </div>
+
+    <div class="feature-card" data-search="autocompact window ארוכה זיכרון">
+      <div class="feature-title">🧠 autoCompactWindow — שיחות ארוכות</div>
+      <div class="feature-body">
+        <strong>מה זה:</strong> קובע מתי Claude דוחס את השיחה. ברירת מחדל = ~200K טוקנים. הגדרת אצלך: <strong>850,000</strong> = 85% מהחלון.<br><br>
+        <strong>למה:</strong> שיחות של 8–10 שעות בלי ש-Claude ישכח החלטות מהתחלה.
+      </div>
+      <div class="feature-meta">C:\Users\USER\.claude\settings.json → "autoCompactWindow": 850000</div>
+    </div>
+
+    <div class="feature-card" data-search="handoff מעבר שיחות">
+      <div class="feature-title">🤝 HANDOFF.md — מעבר חלק בין שיחות</div>
+      <div class="feature-body">
+        <strong>לפני סיום:</strong> בקש מ-Claude לכתוב <code>HANDOFF.md</code> עם: מה ניסינו, מה עבד, מה נשאר.<br><br>
+        <strong>שיחה הבאה:</strong> "קרא HANDOFF.md והמשך משם" — context נקי + כל המידע שמור.<br><br>
+        <strong>מתי:</strong> שיחות מיגרציה ארוכות, debugging מורכב, עבודה שנמשכת כמה sessions.
+      </div>
+    </div>
+
+    <div class="feature-card" data-search="agent teams מקבילי subagents">
+      <div class="feature-title">🤖 Agent Teams — עבודה מקבילה</div>
+      <div class="feature-body">
+        <strong>מה זה:</strong> Claude יכול להפעיל כמה "עוזרים" קטנים שעובדים בו-זמנית.<br><br>
+        <strong>דוגמה:</strong> בונים 3 עמודים — Agent 1 בונה דף תורמים, Agent 2 בונה API, Agent 3 בונה הטופס — במקביל, לא בתור.<br><br>
+        <strong>בקרה:</strong> <span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">X</span><span class="plus">,</span><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">K</span></span> עוצר את כולם.
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════════
+     TAB 5 : HOOKS & RULES
+════════════════════════════════════════ -->
+<section class="tab-content" id="hooks">
+
+  <div class="section-head">
+    <h1 class="section-title">🪝 Hooks &amp; Rules</h1>
+    <p class="section-desc"><strong>Hook</strong> = פעולה אוטומטית שקורית בלי שתבקש, ברמת המערכת.<br><strong>Rule</strong> = דף הוראות שנטען <em>אוטומטית</em> רק כשעורכים קבצים מסוימים.</p>
+  </div>
+
+  <div class="grid grid-cols-2">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-green">🌐</span>Hooks גלובליים</div>
+        <span class="badge badge-global">בכל פרויקט</span>
+      </div>
+
+      <div class="hook-row" data-search="block destructive rm rf drop force">
+        <div class="hook-head">
+          <span class="hook-name">⛔ חסימת פקודות הרסניות</span>
+          <span class="hook-type">PreToolUse</span>
+        </div>
+        <div class="hook-desc">לפני שClaude מריץ פקודה — בודק אם מסוכנת. חוסם <code>rm -rf</code>, <code>DROP TABLE</code>, <code>git push --force</code>. Claude מקבל שגיאה ונעצר.</div>
+      </div>
+
+      <div class="hook-row" data-search="notification stop windows התראה">
+        <div class="hook-head">
+          <span class="hook-name">🔔 התראה כש-Claude סיים משימה</span>
+          <span class="hook-type">Stop</span>
+          <span class="badge badge-new">NEW</span>
+        </div>
+        <div class="hook-desc">כשClaude מסיים — מקפיץ חלון Windows. נסגר לבד אחרי 6 שניות. שולחים משימה ארוכה, עוברים לחלון אחר — יודעים מתי לחזור.</div>
+      </div>
+
+      <div class="hook-row" data-search="permission notification אישור">
+        <div class="hook-head">
+          <span class="hook-name">⚠️ התראה כשנדרש אישור</span>
+          <span class="hook-type">Notification</span>
+          <span class="badge badge-new">NEW</span>
+        </div>
+        <div class="hook-desc">כשClaude צריך רשות לפעולה רגישה — מקפיץ חלון Windows שלא נסגר עד שתסגור ידנית. לא מפספסים בקשות אישור.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-blue">🏛️</span>Hooks של CRM</div>
+        <span class="badge badge-crm">CRM בלבד</span>
+      </div>
+
+      <div class="hook-row" data-search="block db drop migrate reset truncate">
+        <div class="hook-head">
+          <span class="hook-name">⛔ חסימת מחיקת בסיס הנתונים</span>
+          <span class="hook-type">PreToolUse</span>
+        </div>
+        <div class="hook-desc">חוסם <code>migrate reset</code>, <code>DROP DATABASE</code>, <code>TRUNCATE CASCADE</code>. נתוני הכולל הם 6 שנות היסטוריה — אי אפשר לאחזר.</div>
+      </div>
+
+      <div class="hook-row" data-search="typescript check אוטומטי">
+        <div class="hook-head">
+          <span class="hook-name">🔍 בדיקת TypeScript אוטומטית</span>
+          <span class="hook-type">PostToolUse</span>
+        </div>
+        <div class="hook-desc">אחרי שClaude שומר קובץ — מריץ בדיקת שגיאות מיד. Claude רואה ומתקן — לא מגלים רק בייצור.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-orange">📏</span>Rules — לפי סוג קובץ</div>
+        <span class="badge badge-new">NEW</span>
+      </div>
+      <div class="card-sub">"checklist שצץ לבד": Claude עורך קובץ API → קורא כללי אבטחה. עורך עיצוב → קורא כללי RTL. רק מה שרלוונטי, לא הכל.</div>
+
+      <div class="hook-row" data-search="balance calc cash קופה">
+        <div class="hook-head">
+          <span class="hook-name">balance-calc.md</span>
+        </div>
+        <div class="hook-desc"><strong>חוק ברזל לחישוב יתרת קופה</strong> — 5 מרכיבים חובה. נטען בעריכת דשבורד, קופות, דוחות, lib/calc.ts.</div>
+      </div>
+      <div class="hook-row" data-search="security אבטחה api">
+        <div class="hook-head">
+          <span class="hook-name">security.md</span>
+        </div>
+        <div class="hook-desc"><strong>חוקי אבטחה</strong> — כל API חייב: בדיקת התחברות, ולידציה, הצפנה. נטען בעריכת קבצי API.</div>
+      </div>
+      <div class="hook-row" data-search="db patterns prisma database">
+        <div class="hook-head">
+          <span class="hook-name">db-patterns.md</span>
+        </div>
+        <div class="hook-desc"><strong>דפוסי DB</strong> — Prisma, pagination, calendar. נטען בעריכת schema, API, lib/db.ts.</div>
+      </div>
+      <div class="hook-row" data-search="rtl ui עברית skeleton">
+        <div class="hook-head">
+          <span class="hook-name">rtl-ui.md</span>
+        </div>
+        <div class="hook-desc"><strong>ממשק עברי</strong> — RTL, skeleton, debounce, מספרים LTR. נטען בעריכת קומפוננטים ועמודים.</div>
+      </div>
+      <div class="hook-row" data-search="nextjs patterns route page">
+        <div class="hook-head">
+          <span class="hook-name">nextjs-patterns.md</span>
+        </div>
+        <div class="hook-desc"><strong>תבניות Next.js</strong> — מבנה route, server-only, caching. נטען בעריכת route.ts ו-page.tsx.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-blue">🔌</span>MCP — חיבור ישיר לכלים</div>
+      </div>
+      <div class="card-sub">MCP = גשר שמאפשר לClaude לדבר ישירות עם תוכנות אחרות. במקום להסביר "יש טבלת תורמים..." — Claude שואל את ה-DB ישירות.</div>
+
+      <div class="hook-row" data-search="postgres database mcp crm">
+        <div class="hook-head">
+          <span class="hook-name">🐘 PostgreSQL — בסיס הנתונים של CRM</span>
+          <span class="badge badge-crm">CRM</span>
+          <span style="font-size:.75rem; color:var(--green);">● פעיל</span>
+        </div>
+        <div class="hook-desc">Claude יכול לשאול ישירות: "כמה תורמים?", "מה היתרה בקופה?", "5 הוצאות אחרונות". שימושי לדיבוג — חיפוש בנתונים אמיתיים, לא ניחושים.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="info-banner" style="margin-top:1rem;">
+    <span class="info-icon">📍</span>
+    <span>גלובלי: <code>C:\Users\USER\.claude\settings.json</code> · CRM: <code>D:\claude\crm kollel\.claude\settings.json</code> · Rules: <code>.claude\rules\</code></span>
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════════
+     TAB 6 : PROJECTS
+════════════════════════════════════════ -->
+<section class="tab-content" id="projects">
+
+  <div class="section-head">
+    <h1 class="section-title">📁 פרויקטים</h1>
+    <p class="section-desc">סטטוס נוכחי של כל פרויקטי הפיתוח שלך.</p>
+  </div>
+
+  <div class="grid grid-cols-3">
+
+    <div class="card project-card active" data-search="crm kollel כולל עצי חיים תורמים">
+      <div class="project-head">
+        <div>
+          <div class="project-name">🏛️ CRM כולל עצי חיים</div>
+        </div>
+        <span class="badge badge-global">פעיל</span>
+      </div>
+      <div class="project-desc">מערכת ניהול כוללה — מחליפה את Google Sheets. ~75,000 רשומות, ממשק עברי מלא.</div>
+      <div class="progress-row">
+        <div class="progress-label">שלב נוכחי</div>
+        <div class="progress-text">pre-launch fixes → שלב 6 (מיגרציה)</div>
+        <div class="progress"><div class="progress-fill green" style="width:82%"></div></div>
+      </div>
+      <div class="chips">
+        <span class="chip">✅ שלבים 0–5 + 7-חלקי</span>
+        <span class="chip">Vercel</span>
+        <span class="chip warn">🔴 4 באגים בדוחות</span>
+      </div>
+    </div>
+
+    <div class="card project-card planning" data-search="ai monitor research מחקר">
+      <div class="project-head">
+        <div>
+          <div class="project-name">🔬 AI Monitor Research</div>
+        </div>
+        <span class="badge badge-recommended">מחקר</span>
+      </div>
+      <div class="project-desc">מחקר לבניית כלי מעקב פעילות מחשב (Python) + מחקר עמוק על סוכני AI.</div>
+      <div class="progress-row">
+        <div class="progress-label">שלב נוכחי</div>
+        <div class="progress-text">שלב מחקר — 2 מסמכים מוכנים</div>
+        <div class="progress"><div class="progress-fill orange" style="width:15%"></div></div>
+      </div>
+      <div class="chips">
+        <span class="chip">PC Monitoring (Python)</span>
+        <span class="chip">AI Agents</span>
+      </div>
+    </div>
+
+    <div class="card project-card archived" data-search="lovable ארכיון ישן">
+      <div class="project-head">
+        <div>
+          <div class="project-name">📦 CRM ישן (Lovable)</div>
+        </div>
+        <span class="badge" style="background:#f1f5f9; color:#64748b;">ארכיון</span>
+      </div>
+      <div class="project-desc">ניסיון קודם עם Lovable — הופסק. משמש כהיסטוריה בלבד.</div>
+      <div class="progress-row">
+        <div class="progress-label">סטטוס</div>
+        <div class="progress-text" style="color:#64748b;">הופסק — לא ממשיכים</div>
+        <div class="progress"><div class="progress-fill gray" style="width:20%"></div></div>
+      </div>
+      <div class="chips">
+        <span class="chip">OneDrive</span>
+        <span class="chip">לא נגיש</span>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════════
+     TAB 7 : TIPS & LOCATIONS
+════════════════════════════════════════ -->
+<section class="tab-content" id="tips">
+
+  <div class="section-head">
+    <h1 class="section-title">💡 טיפים ומיקומים</h1>
+    <p class="section-desc">קיצורי דרך, טריקים, ואיפה כל דבר נמצא במערכת שלך.</p>
+  </div>
+
+  <div class="grid grid-cols-2">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-orange">💡</span>טיפים מהירים</div>
+      </div>
+
+      <ul class="tip-list">
+        <li class="tip-item" data-search="esc rewind חזור">
+          <div class="tip-icon">↩️</div>
+          <div><strong>טעית? לא נורא</strong> — <span class="kbd-combo"><span class="kbd">Esc</span><span class="plus">+</span><span class="kbd">Esc</span></span> משחזר את השיחה והקוד לנקודה קודמת. כמו Undo כללי.</div>
+        </li>
+        <li class="tip-item" data-search="btw side question">
+          <div class="tip-icon">💬</div>
+          <div><strong>שאלה צדדית</strong> — <code>/btw</code> פותח חלון שאלה זמנית בלי לזהם את ההקשר. עובד גם כש-Claude עסוק.</div>
+        </li>
+        <li class="tip-item" data-search="@ file path autocomplete">
+          <div class="tip-icon">📁</div>
+          <div><strong>השלמה לקבצים</strong> — סימן <span class="kbd">@</span> פותח השלמה אוטומטית לנתיב. <code>@src/</code> מציג את כל הקבצים שם.</div>
+        </li>
+        <li class="tip-item" data-search="ctrl r reverse search">
+          <div class="tip-icon">🔁</div>
+          <div><strong>חיפוש בפרומפטים קודמים</strong> — <span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">R</span></span>. <span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">S</span></span> בתוכו משנה היקף.</div>
+        </li>
+        <li class="tip-item" data-search="shift tab permission modes">
+          <div class="tip-icon">🔄</div>
+          <div><strong>החלפת מצב הרשאות</strong> — <span class="kbd-combo"><span class="kbd">Shift</span><span class="plus">+</span><span class="kbd">Tab</span></span> מחליף בין default → acceptEdits → plan.</div>
+        </li>
+        <li class="tip-item" data-search="ctrl g editor">
+          <div class="tip-icon">📝</div>
+          <div><strong>פרומפט ארוך?</strong> — <span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">G</span></span> פותח אותו בעורך החיצוני. סוגרים — חוזר.</div>
+        </li>
+        <li class="tip-item" data-search="ctrl v image paste תמונה">
+          <div class="tip-icon">🖼️</div>
+          <div><strong>תמונות בפרומפט</strong> — צילום מסך → <span class="kbd-combo"><span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">V</span></span> → מוסיף <code>[Image #1]</code>.</div>
+        </li>
+        <li class="tip-item" data-search="memory remember זכור">
+          <div class="tip-icon">🧠</div>
+          <div><strong>לזכור משהו לעתיד</strong> — כתוב "תזכור ש..." וClaude יכתוב לזיכרון הקבוע. בשיחה הבאה הוא יזכור.</div>
+        </li>
+        <li class="tip-item" data-search="memory forget שכח">
+          <div class="tip-icon">📋</div>
+          <div><strong>לשכוח משהו</strong> — כתוב "תמחק מהזיכרון ש..." וClaude ימחק את הפתק.</div>
+        </li>
+        <li class="tip-item" data-search="new project פרויקט חדש">
+          <div class="tip-icon">📦</div>
+          <div><strong>פרויקט חדש</strong> — פתח תיקייה ב-<code>D:\claude\</code> וכתוב <code>/new-project</code> — Claude מגדיר הכל.</div>
+        </li>
+        <li class="tip-item" data-search="worktree branch ניסוי">
+          <div class="tip-icon">🌿</div>
+          <div><strong>ניסוי בטוח</strong> — <code>claude --worktree [שם]</code> לעבוד על גרסה מבודדת בלי לפגוע בקוד שעובד.</div>
+        </li>
+        <li class="tip-item" data-search="terminal bash prefix">
+          <div class="tip-icon">⚡</div>
+          <div><strong>פקודה בטרמינל</strong> — כתוב <span class="kbd">!</span> לפני הפקודה — Claude יריץ ויראה תוצאה בשיחה.</div>
+        </li>
+        <li class="tip-item" data-search="phase done שלב סיום">
+          <div class="tip-icon">✅</div>
+          <div><strong>לסיים שלב</strong> — <code>/phase-done 5</code> ומפת-דרך.html תתעדכן עם סימון ירוק.</div>
+        </li>
+        <li class="tip-item" data-search="rule new add חדש">
+          <div class="tip-icon">📏</div>
+          <div><strong>כלל חדש לClaude</strong> — הוסף קובץ .md לתיקיית <code>.claude/rules/</code> עם <code>paths:</code> בראש — ייטען אוטומטית.</div>
+        </li>
+        <li class="tip-item" data-search="statusline status context">
+          <div class="tip-icon">📊</div>
+          <div><strong>Status Line</strong> — <code>/statusline</code> מציג בתחתית: מודל, טוקנים, % context, git branch. ב-80%+ — שיחה חדשה.</div>
+        </li>
+        <li class="tip-item" data-search="context milk חלב">
+          <div class="tip-icon">🥛</div>
+          <div><strong>Context הוא כמו חלב</strong> — ככל שהשיחה ארוכה, הביצועים יורדים. שיחה חדשה לכל נושא — עובד יותר טוב.</div>
+        </li>
+        <li class="tip-item" data-search="handoff sessions שיחה הבאה">
+          <div class="tip-icon">🤝</div>
+          <div><strong>HANDOFF.md לפני שיחה חדשה</strong> — בקש "כתוב HANDOFF.md — מה ניסינו, מה עבד, מה נשאר". בשיחה הבאה: "קרא HANDOFF.md והמשך".</div>
+        </li>
+        <li class="tip-item" data-search="search history פרויקטים">
+          <div class="tip-icon">🔎</div>
+          <div><strong>חיפוש בהיסטוריית שיחות</strong> — שאל "מה דיברנו על X?" וClaude יחפש ב-<code>C:\Users\USER\.claude\projects\</code>.</div>
+        </li>
+        <li class="tip-item" data-search="how do i help">
+          <div class="tip-icon">❓</div>
+          <div><strong>שאל על Claude Code</strong> — כתוב "How do I..." ויש agent מובנה שעונה על שאלות על הכלי עצמו.</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-h"><span class="card-icon icon-blue">📍</span>איפה הכל נמצא</div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">🌐 גלובלי — משפיע על כל פרויקט</div>
+
+        <div class="path-row" data-search="settings global json">
+          <div class="path-icon">⚙️</div>
+          <div class="path-info">
+            <div class="path-text">C:\Users\USER\.claude\settings.json</div>
+            <div class="path-desc">ההגדרות הראשיות — Hooks גלובליים, Agent Teams</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="commands global slash">
+          <div class="path-icon">⌨️</div>
+          <div class="path-info">
+            <div class="path-text">C:\Users\USER\.claude\commands\</div>
+            <div class="path-desc">פקודות Slash גלובליות</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="skills global">
+          <div class="path-icon">🧠</div>
+          <div class="path-info">
+            <div class="path-text">C:\Users\USER\.claude\skills\</div>
+            <div class="path-desc">113 סקילים מותקנים</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="memory projects פתקים">
+          <div class="path-icon">💾</div>
+          <div class="path-info">
+            <div class="path-text">C:\Users\USER\.claude\projects\</div>
+            <div class="path-desc">זיכרון של Claude — תיקייה לכל פרויקט</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="keybindings מקלדת">
+          <div class="path-icon">⌨️</div>
+          <div class="path-info">
+            <div class="path-text">~/.claude/keybindings.json</div>
+            <div class="path-desc">קיצורי מקלדת מותאמים אישית</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">🏛️ CRM — ספציפי לפרויקט</div>
+
+        <div class="path-row" data-search="settings crm hooks">
+          <div class="path-icon">⚙️</div>
+          <div class="path-info">
+            <div class="path-text">D:\claude\crm kollel\.claude\settings.json</div>
+            <div class="path-desc">Hooks של CRM + חיבור MCP לבסיס הנתונים</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="commands crm slash">
+          <div class="path-icon">🚀</div>
+          <div class="path-info">
+            <div class="path-text">D:\claude\crm kollel\.claude\commands\</div>
+            <div class="path-desc">פקודות Slash של CRM</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="rules כללים">
+          <div class="path-icon">📏</div>
+          <div class="path-info">
+            <div class="path-text">D:\claude\crm kollel\.claude\rules\</div>
+            <div class="path-desc">כללים אוטומטיים — נטענים לפי הקובץ שClaude עורך</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="claude.md root הוראות">
+          <div class="path-icon">📜</div>
+          <div class="path-info">
+            <div class="path-text">D:\claude\CLAUDE.md</div>
+            <div class="path-desc">CLAUDE.md שורשי — נטען בכל session מ-D:\claude</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="claude.md crm חוקה">
+          <div class="path-icon">📜</div>
+          <div class="path-info">
+            <div class="path-text">D:\claude\crm kollel\CLAUDE.md</div>
+            <div class="path-desc">ה"חוקה" של הפרויקט — נטען בכל שיחה</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="roadmap מפת דרך">
+          <div class="path-icon">🗺️</div>
+          <div class="path-info">
+            <div class="path-text">D:\claude\מפת-דרך.html</div>
+            <div class="path-desc">מפת ההתקדמות הויזואלית</div>
+          </div>
+        </div>
+
+        <div class="path-row" data-search="dashboard כלים סקילים">
+          <div class="path-icon">📊</div>
+          <div class="path-info">
+            <div class="path-text">D:\claude\כלים וסקילים.html</div>
+            <div class="path-desc">הדשבורד הזה — עדכן דרך /project-review</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="info-banner" style="margin-top: 1rem;">
+    <span class="info-icon">📚</span>
+    <span>מקור הדוקומנטציה: <code>code.claude.com/docs/en/interactive-mode</code> · <code>code.claude.com/docs/en/keybindings</code></span>
+  </div>
+
+</section>
+
+</main>
+
+<!-- ════════ FOOTER ════════ -->
+<footer class="footer">
+  Claude Code Dashboard · <code>D:\claude\כלים וסקילים.html</code> · עודכן 12 מאי 2026
+</footer>
+
+<script>
+  // ─── Tab switching ───
+  const tabs = document.querySelectorAll('.tab');
+  const contents = document.querySelectorAll('.tab-content');
+  const searchInput = document.getElementById('search');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach(t => t.classList.toggle('active', t === tab));
+      contents.forEach(c => c.classList.toggle('active', c.id === target));
+      // Re-apply search filter to new tab
+      filterItems(searchInput.value);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // ─── Search filter ───
+  searchInput.addEventListener('input', e => filterItems(e.target.value));
+
+  function filterItems(query) {
+    const q = query.toLowerCase().trim();
+    const activeTab = document.querySelector('.tab-content.active');
+    if (!activeTab) return;
+
+    const items = activeTab.querySelectorAll('[data-search]');
+    let visibleCount = 0;
+    items.forEach(item => {
+      const text = (item.dataset.search + ' ' + item.textContent).toLowerCase();
+      const match = !q || text.includes(q);
+      item.classList.toggle('hidden', !match);
+      if (match) visibleCount++;
+    });
+
+    // Hide cards with no visible items
+    activeTab.querySelectorAll('.card, .feature-card').forEach(card => {
+      const hasItems = card.querySelector('[data-search]');
+      if (!hasItems) return;
+      const hasVisible = card.querySelector('[data-search]:not(.hidden)');
+      const cardIsItem = card.matches('[data-search]');
+      if (!cardIsItem) {
+        card.classList.toggle('hidden', q && !hasVisible);
+      }
+    });
+
+    // Empty state
+    let emptyEl = activeTab.querySelector('.empty-state');
+    if (q && visibleCount === 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.className = 'empty-state';
+        emptyEl.innerHTML = '<div class="icon">🔍</div><div>לא נמצאו תוצאות עבור "<strong>' + escapeHtml(q) + '</strong>"</div>';
+        activeTab.appendChild(emptyEl);
+      } else {
+        emptyEl.querySelector('strong').textContent = q;
+        emptyEl.classList.remove('hidden');
+      }
+    } else if (emptyEl) {
+      emptyEl.classList.add('hidden');
+    }
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ─── Keyboard shortcuts ───
+  document.addEventListener('keydown', e => {
+    // / focuses search (when not typing in input)
+    if (e.key === '/' && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+    // Esc clears search
+    if (e.key === 'Escape' && document.activeElement === searchInput) {
+      if (searchInput.value) {
+        searchInput.value = '';
+        filterItems('');
+      } else {
+        searchInput.blur();
+      }
+    }
+    // Numbers 1-7 switch tabs
+    if (e.key >= '1' && e.key <= '7' && document.activeElement !== searchInput && !e.ctrlKey && !e.metaKey) {
+      const idx = parseInt(e.key) - 1;
+      if (tabs[idx]) tabs[idx].click();
+    }
+  });
+</script>
+
+</body>
+</html>
